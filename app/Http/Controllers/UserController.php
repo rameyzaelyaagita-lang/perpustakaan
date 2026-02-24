@@ -7,12 +7,17 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 
+namespace App\Http\Controllers;
+
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+
 class UserController extends Controller
 {
     public function index()
     {
-        $users = User::get();
-
+        $users = User::all();
         return view('users.index', compact('users'));
     }
 
@@ -23,72 +28,44 @@ class UserController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'school_id' => 'required',
-            'major' => 'required',
-            'class' => 'required',
-            'username' => 'required|unique:users',
-            'name' => 'required|string',
-            'email' => 'required|email|unique:users',
-            'password' => 'required|min:6',
-            'role' => 'required|in:admin,member',
-        ]);
-
         User::create([
             'school_id' => $request->school_id,
             'major' => $request->major,
             'class' => $request->class,
-            'username' => $request->username,
             'name' => $request->name,
-            'email' => $request->email,
+            'username' => $request->username,
             'password' => Hash::make($request->password),
-            'role' => $request->role,
+            'role' => $request->role
         ]);
 
-        return redirect()->route('users.index')
-            ->with('success', 'User berhasil ditambahkan');
+        return redirect()->route('users.index');
     }
 
-    public function update(Request $request, User $user)
+    public function edit($id)
     {
-        // Validasi
-        $validated = $request->validate([
-            'username'  => 'required|string|max:255|unique:users,username,' . $user->id,
-            'name'      => 'required|string|max:255',
-            'email'     => 'required|email|unique:users,email,' . $user->id,
-            'school_id' => 'nullable|string|max:50',
-            'major'     => 'nullable|string|max:100',
-            'class'     => 'nullable|string|max:50',
-            'password'  => 'nullable|string|min:6',
-        ]);
-
-        if ($request->filled('password')) {
-            $validated['password'] = Hash::make($request->password);
-        } else {
-            unset($validated['password']);
-        }
-
-        $user->update($validated);
-
-        return redirect()
-            ->route('users.index')
-            ->with('success', 'Data user berhasil diperbarui');
-    }
-
-    public function edit(User $user)
-    {
+        $user = User::findOrFail($id);
         return view('users.edit', compact('user'));
     }
 
-    public function destroy(User $user)
+    public function update(Request $request, $id)
     {
-        if ($user->id == User::user()->id) {
-            abort(403,'');
-        }
+        $user = User::findOrFail($id);
 
-        $user->delete();
+        $user->update([
+            'school_id' => $request->school_id,
+            'major' => $request->major,
+            'class' => $request->class,
+            'name' => $request->name,
+            'username' => $request->username,
+            'role' => $request->role
+        ]);
 
-        return redirect()->route('users.index')
-            ->with('success', 'User berhasil dihapus');
+        return redirect()->route('users.index');
+    }
+
+    public function destroy($id)
+    {
+        User::findOrFail($id)->delete();
+        return redirect()->route('users.index');
     }
 }

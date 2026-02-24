@@ -13,6 +13,10 @@ Route::get('/', function () {
         : redirect()->route('login');
 });
 
+Route::middleware(['auth', 'admin'])->group(function () {
+    Route::resource('users', UserController::class);
+});
+
 Route::middleware('guest')->group(function () {
     Route::get('login', [AuthController::class, 'showlogin'])->name('login');
     Route::get('register', [AuthController::class, 'showregister'])->name('register');

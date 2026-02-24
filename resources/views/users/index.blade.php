@@ -1,25 +1,16 @@
 @extends('layouts.app')
 
-@section('title', 'Kelola User')
-
 @section('content')
 <div class="container mt-4">
 
-    {{-- Header --}}
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <div>
-            <h4 class="mb-0">Kelola User</h4>
-            <small class="text-muted">Manajemen keanggotaan perpustakaan</small>
-        </div>
+        <h4>Kelola User</h4>
 
-        @if (Auth::user()->role === 'admin')
-            <a href="{{ route('users.create') }}" class="btn btn-primary btn-sm">
-                + Tambah User
-            </a>
-        @endif
+        <a href="{{ route('users.create') }}" class="btn btn-primary btn-sm">
+            + Tambah User
+        </a>
     </div>
 
-    {{-- Table --}}
     <div class="card">
         <div class="card-body p-0">
             <table class="table table-bordered table-hover mb-0">
